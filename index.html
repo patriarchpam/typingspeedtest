@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Test and improve your typing speed with real-time WPM tracking, accuracy stats, and multiple difficulty levels.">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <link rel="stylesheet" href="./style.css">
+
+  <title>Frontend Mentor | Typing Speed Test</title>
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <div class="header__brand">
+        <img class="header__logo" src="./assets/images/logo-small.svg" alt="" aria-hidden="true">
+        <div>
+          <h1 class="header__title">Typing Speed Test</h1>
+          <p class="header__subtitle" id="header-subtitle">Type as fast as you can in 60 seconds</p>
+        </div>
+      </div>
+      <div class="header__personal-best" id="personal-best-display">
+        <img class="header__pb-icon" src="./assets/images/icon-personal-best.svg" alt="" aria-hidden="true">
+        <span><span class="header__pb-label">Personal best: </span><span class="header__pb-value"
+            id="pb-value">--</span> WPM</span>
+      </div>
+    </header>
+
+    <!-- ===== STATS BAR ===== -->
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat__label">WPM:</span>
+        <span class="stat__value" id="stat-wpm">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Accuracy:</span>
+        <span class="stat__value" id="stat-accuracy">100%</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Time:</span>
+        <span class="stat__value" id="stat-time">0:60</span>
+      </div>
+
+      <!-- Spacer pushes desktop controls right -->
+      <div class="stats-bar__spacer"></div>
+
+      <!-- Desktop pill controls (hidden on mobile) -->
+      <div class="controls-desktop" id="controls-desktop">
+        <div class="controls-desktop__group">
+          <span class="controls-desktop__label">Difficulty:</span>
+          <button class="pill-btn is-active" data-difficulty="easy" id="pill-easy">Easy</button>
+          <button class="pill-btn" data-difficulty="medium" id="pill-medium">Medium</button>
+          <button class="pill-btn" data-difficulty="hard" id="pill-hard">Hard</button>
+        </div>
+        <div class="controls-desktop__group">
+          <span class="controls-desktop__label">Mode:</span>
+          <button class="pill-btn is-active" data-mode="timed" id="pill-timed">Timed (60s)</button>
+          <button class="pill-btn" data-mode="passage" id="pill-passage">Passage</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MOBILE CONTROLS (dropdowns, hidden on desktop) ===== -->
+    <div class="controls-bar" id="controls-mobile">
+      <!-- Difficulty dropdown -->
+      <div class="control-dropdown" id="dropdown-difficulty">
+        <button class="control-dropdown__trigger" id="trigger-difficulty" aria-haspopup="listbox" aria-expanded="false">
+          <span id="trigger-difficulty-label">Easy</span>
+          <img class="control-dropdown__arrow" src="./assets/images/icon-down-arrow.svg" alt="" aria-hidden="true">
+        </button>
+        <div class="control-dropdown__menu" role="listbox" id="menu-difficulty">
+          <button class="control-dropdown__option is-active" data-difficulty="easy" role="option" aria-selected="true">
+            <span class="control-dropdown__radio"></span> Easy
+          </button>
+          <button class="control-dropdown__option" data-difficulty="medium" role="option" aria-selected="false">
+            <span class="control-dropdown__radio"></span> Medium
+          </button>
+          <button class="control-dropdown__option" data-difficulty="hard" role="option" aria-selected="false">
+            <span class="control-dropdown__radio"></span> Hard
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode dropdown -->
+      <div class="control-dropdown" id="dropdown-mode">
+        <button class="control-dropdown__trigger" id="trigger-mode" aria-haspopup="listbox" aria-expanded="false">
+          <span id="trigger-mode-label">Timed (60s)</span>
+          <img class="control-dropdown__arrow" src="./assets/images/icon-down-arrow.svg" alt="" aria-hidden="true">
+        </button>
+        <div class="control-dropdown__menu" role="listbox" id="menu-mode">
+          <button class="control-dropdown__option is-active" data-mode="timed" role="option" aria-selected="true">
+            <span class="control-dropdown__radio"></span> Timed (60s)
+          </button>
+          <button class="control-dropdown__option" data-mode="passage" role="option" aria-selected="false">
+            <span class="control-dropdown__radio"></span> Passage
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TYPING VIEW ===== -->
+    <div class="typing-view" id="typing-view">
+      <div class="passage-container" id="passage-container">
+        <!-- Hidden input to capture keystrokes -->
+        <input class="typing-input" id="typing-input" type="text" autocomplete="off" autocorrect="off"
+          autocapitalize="off" spellcheck="false" aria-label="Type the passage text here">
+
+        <!-- Passage text rendered character-by-character -->
+        <div class="passage-text is-blurred" id="passage-text" aria-live="polite"></div>
+
+        <!-- Start overlay -->
+        <div class="start-overlay" id="start-overlay">
+          <button class="start-btn" id="start-btn">Start Typing Test</button>
+          <p class="start-hint">Or click the text and start typing</p>
+        </div>
+      </div>
+
+      <!-- Restart button (visible during test) -->
+      <div class="actions is-hidden" id="actions-restart">
+        <button class="action-btn" id="restart-btn">
+          Restart Test
+          <svg class="action-btn__icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none"
+            viewBox="0 0 20 20">
+            <path fill="#fff"
+              d="M1.563 1.281h.949c.246 0 .422.211.422.457l-.07 3.446a8.6 8.6 0 0 1 7.277-3.868c4.816 0 8.718 3.938 8.718 8.72-.035 4.816-3.937 8.683-8.718 8.683a8.86 8.86 0 0 1-5.871-2.215.446.446 0 0 1 0-.633l.703-.703c.14-.14.386-.14.562 0 1.23 1.09 2.813 1.723 4.606 1.723A6.88 6.88 0 0 0 17.03 10c0-3.797-3.093-6.89-6.89-6.89-2.813 0-5.203 1.687-6.293 4.078l4.43-.106c.245 0 .456.176.456.422v.95c0 .245-.21.421-.421.421h-6.75a.406.406 0 0 1-.422-.422v-6.75c0-.21.175-.422.422-.422" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== RESULTS SCREEN ===== -->
+    <div class="results" id="results-screen">
+      <!-- Decorative stars (normal / baseline) -->
+      <img class="results__decoration results__star-1" id="deco-star-1" src="./assets/images/pattern-star-2.svg" alt=""
+        aria-hidden="true">
+      <img class="results__decoration results__star-2" id="deco-star-2" src="./assets/images/pattern-star-1.svg" alt=""
+        aria-hidden="true">
+
+      <!-- Icon: checkmark for normal/baseline, party popper for new PB -->
+      <div class="results__icon results__icon--completed" id="results-icon-completed">
+        <img src="./assets/images/icon-completed.svg" alt="Completed" width="64" height="64">
+      </div>
+      <div class="results__icon results__icon--new-pb" id="results-icon-new-pb" style="display:none;">
+        <img src="./assets/images/icon-new-pb.svg" alt="New personal best!" width="80" height="80">
+      </div>
+
+      <h2 class="results__title" id="results-title">Test Complete!</h2>
+      <p class="results__subtitle" id="results-subtitle">Solid run. Keep pushing to beat your high score.</p>
+
+      <div class="results__stats">
+        <div class="results__stat-card">
+          <div class="results__stat-label">WPM:</div>
+          <div class="results__stat-value" id="results-wpm">0</div>
+        </div>
+        <div class="results__stat-card">
+          <div class="results__stat-label">Accuracy:</div>
+          <div class="results__stat-value results__stat-value--green" id="results-accuracy">100%</div>
+        </div>
+        <div class="results__stat-card">
+          <div class="results__stat-label">Characters:</div>
+          <div class="results__stat-value results__stat-value--mixed" id="results-characters">
+            <span>0</span>/<span>0</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="action-btn action-btn--results" id="results-action-btn">
+        Go Again
+        <svg class="action-btn__icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none"
+          viewBox="0 0 20 20">
+          <path fill="currentColor"
+            d="M1.563 1.281h.949c.246 0 .422.211.422.457l-.07 3.446a8.6 8.6 0 0 1 7.277-3.868c4.816 0 8.718 3.938 8.718 8.72-.035 4.816-3.937 8.683-8.718 8.683a8.86 8.86 0 0 1-5.871-2.215.446.446 0 0 1 0-.633l.703-.703c.14-.14.386-.14.562 0 1.23 1.09 2.813 1.723 4.606 1.723A6.88 6.88 0 0 0 17.03 10c0-3.797-3.093-6.89-6.89-6.89-2.813 0-5.203 1.687-6.293 4.078l4.43-.106c.245 0 .456.176.456.422v.95c0 .245-.21.421-.421.421h-6.75a.406.406 0 0 1-.422-.422v-6.75c0-.21.175-.422.422-.422" />
+        </svg>
+      </button>
+
+      <!-- Confetti (new personal best only) -->
+      <div class="results__confetti is-hidden" id="confetti"></div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+      <a href="https://patriarchport.vercel.app/">By Pam Patriarch
+
+      </a>.
+    </footer>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+
+</html>
